@@ -69,16 +69,41 @@ function showSplash(then) {
   }, 2600);
 }
 
+/** Gespeicherte Fensterlage nur verwenden, wenn sie (größtenteils) auf einem angeschlossenen Bildschirm liegt. */
+function restoreBounds(saved, minW, minH) {
+  if (!saved || !(saved.width >= minW) || !(saved.height >= minH) || saved.x == null || saved.y == null) return null;
+  const ok = screen.getAllDisplays().some((d) => {
+    const a = d.workArea;
+    const ix = Math.max(0, Math.min(saved.x + saved.width, a.x + a.width) - Math.max(saved.x, a.x));
+    const iy = Math.max(0, Math.min(saved.y + saved.height, a.y + a.height) - Math.max(saved.y, a.y));
+    return ix * iy >= 0.5 * saved.width * saved.height; // mindestens halb sichtbar
+  });
+  return ok ? { x: saved.x, y: saved.y, width: saved.width, height: saved.height } : null;
+}
+
 function openRecordings() {
   if (recWin) { recWin.show(); recWin.focus(); return; }
   if (isMac && app.dock) app.dock.show();
+  const saved = config.get().recordings.window || null;
+  const b = restoreBounds(saved, 980, 680);
   recWin = new BrowserWindow({
-    width: 1280, height: 860, minWidth: 980, minHeight: 680, title: 'Solux · Aufnahmen', backgroundColor: '#0b0b0c',
+    width: 1280, height: 860, ...(b || {}), minWidth: 980, minHeight: 680, title: 'Solux · Aufnahmen', backgroundColor: '#0b0b0c',
     titleBarStyle: isMac ? 'hiddenInset' : 'default', show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   });
   recWin.loadFile(R('renderer', 'recordings.html'));
-  recWin.once('ready-to-show', () => recWin.show());
+  recWin.once('ready-to-show', () => { if (b && saved.maximized) recWin.maximize(); recWin.show(); });
+  // Lage und Größe merken (beim Verschieben/Ändern verzögert, beim Schließen sofort)
+  let saveTimer = null;
+  const remember = () => {
+    if (!recWin || recWin.isDestroyed() || recWin.isMinimized() || recWin.isFullScreen()) return;
+    const maximized = recWin.isMaximized();
+    const nb = maximized ? recWin.getNormalBounds() : recWin.getBounds();
+    config.set({ recordings: { window: { x: nb.x, y: nb.y, width: nb.width, height: nb.height, maximized } } });
+  };
+  const later = () => { clearTimeout(saveTimer); saveTimer = setTimeout(remember, 600); };
+  recWin.on('move', later); recWin.on('resize', later); recWin.on('maximize', later); recWin.on('unmaximize', later);
+  recWin.on('close', () => { clearTimeout(saveTimer); remember(); });
   recWin.on('closed', () => { recWin = null; if (isMac && app.dock) app.dock.hide(); notifyAll('recordings-closed'); });
   notifyAll('recordings-opened');
 }
@@ -374,6 +399,8 @@ async function devScreenshots(dir) {
   }
   if (process.env.SOLUX_SHOT_REC) {
     openRecordings(); await wait(3000);
+    log('Aufnahmen-Fenster geöffnet bei ' + JSON.stringify(recWin.getBounds()));
+    if (process.env.SOLUX_SHOT_REC_BOUNDS) { recWin.setBounds(JSON.parse(process.env.SOLUX_SHOT_REC_BOUNDS)); await wait(1500); }
     // Mehrere Dateien nacheinander: SOLUX_SHOT_REC='[{"path":"…","opts":{…},"wait":20000}, …]'
     const seq = process.env.SOLUX_SHOT_REC.startsWith('[') ? JSON.parse(process.env.SOLUX_SHOT_REC) : process.env.SOLUX_SHOT_REC !== '1' ? [{ path: process.env.SOLUX_SHOT_REC, opts: JSON.parse(process.env.SOLUX_SHOT_REC_OPTS || 'null') }] : [];
     let i = 0;
