@@ -1,0 +1,58 @@
+/* Solux Tafel – Querformat-Anzeige für Wand-Tablets. Bewusst ohne neuere CSS-Funktionen (ältere Fire-OS-Browser). */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; color: #ece8e1; overflow: hidden;
+  font: 1.6vh/1.35 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+body { display: flex; flex-direction: column; padding: 1.4vh 1.4vw; }
+.mono, .ephem, .cap, .st small, .nh span, .regs { font-family: "SF Mono", Menlo, Consolas, "Roboto Mono", monospace; }
+
+/* Kopfzeile */
+.top { display: flex; align-items: center; justify-content: space-between; height: 6vh; flex: none; }
+.brand { display: flex; align-items: center; font-weight: 700; font-size: 2.6vh; letter-spacing: .02em; }
+.brand i { display: inline-block; width: 2.2vh; height: 2.2vh; border-radius: 50%; margin-right: 1vh; background: radial-gradient(circle at 40% 40%, #ffe9a8, #f3b544 55%, #b86b12); box-shadow: 0 0 1.4vh rgba(243, 181, 68, .55); }
+.now { display: flex; align-items: baseline; }
+.now span { color: #b9b5ad; font-size: 2.2vh; margin-right: 1.4vw; }
+.now b { font-size: 3.6vh; font-weight: 650; letter-spacing: .02em; }
+.ephem { color: #8e8a83; font-size: 1.6vh; text-align: right; }
+
+/* Drei Sonnen */
+.suns { flex: 1 1 auto; display: flex; justify-content: space-between; min-height: 0; padding: .6vh 0; }
+.sun { width: 32.4%; display: flex; flex-direction: column; align-items: center; min-height: 0; }
+.sun h2 { margin: 0 0 .5vh; font-size: 2vh; font-weight: 650; letter-spacing: .04em; }
+.sun[data-k="wl"] h2 { color: #f3b544; }
+.sun[data-k="ca"] h2 { color: #c9a6ff; }
+.sun[data-k="ha"] h2 { color: #d8d3cb; }
+.cvwrap { position: relative; flex: 1 1 auto; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.cvwrap canvas { display: block; max-width: 100%; max-height: 100%; }
+.load { position: absolute; color: #8e8a83; font-size: 1.6vh; }
+.cap { margin: .4vh 0 0; color: #8e8a83; font-size: 1.45vh; text-align: center; }
+
+/* Untere Leiste */
+.bottom { flex: none; height: 27vh; display: flex; justify-content: space-between; }
+.card { background: #0d0d0f; border: 1px solid #232327; border-radius: 1.4vh; padding: 1vh 1vw; min-width: 0; }
+.alt { width: 33%; display: flex; flex-direction: column; }
+.alt svg { flex: 1 1 auto; width: 100%; min-height: 0; }
+.season { display: flex; justify-content: space-between; color: #8e8a83; font-size: 1.4vh; }
+.stat { width: 30%; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: space-between; }
+.st { width: 32%; border-radius: 1.1vh; padding: .8vh .6vw; border: 1px solid #2f2f35; background: #121214; color: #8e8a83; overflow: hidden; }
+.st b { display: block; font-size: 1.7vh; }
+.st small { display: block; font-size: 1.35vh; line-height: 1.3; overflow: hidden; max-height: 3.6vh; word-break: break-word; }
+.st.ok { background: #0f2a19; border-color: #22643b; color: #c9f2d8; }
+.st.warn { background: #33200c; border-color: #84511b; color: #ffe0bf; }
+.st.bad { background: #320f11; border-color: #7e2629; color: #ffd0d1; }
+.regs { width: 100%; margin-top: 1vh; font-size: 1.45vh; color: #b9b5ad; line-height: 1.55; overflow: hidden; max-height: 12vh; }
+.regs b { color: #f3b544; font-weight: 600; margin-right: .3vw; }
+.regs span { display: inline-block; margin-right: 1.1vw; white-space: nowrap; }
+.news { width: 35%; display: flex; flex-direction: column; }
+.nh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .6vh; }
+.nh b { font-size: 1.8vh; }
+.nh span { color: #5f5b56; font-size: 1.3vh; }
+.news ul { list-style: none; margin: 0; padding: 0; overflow: hidden; flex: 1 1 auto; }
+.news li { display: flex; padding: .55vh 0; border-top: 1px solid #1c1c20; }
+.news li:first-child { border-top: 0; }
+.news li i { flex: none; width: 1vh; height: 1vh; border-radius: 50%; margin: .55vh .8vw 0 0; background: #3dbb6c; }
+.news li i.warn { background: #ef9230; } .news li i.bad { background: #e5484d; }
+.news li p { margin: 0; font-size: 1.55vh; min-width: 0; }
+.news li small { display: block; color: #8e8a83; font-size: 1.3vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.err { position: fixed; left: 1vw; right: 1vw; bottom: 1vh; padding: 1vh 1vw; border-radius: 1vh; background: #320f11; border: 1px solid #7e2629; color: #ffd0d1; font-size: 1.5vh; }
+.err[hidden] { display: none; }

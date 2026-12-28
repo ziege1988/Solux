@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://api.helioviewer.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.helioviewer.org; connect-src 'self' https://services.swpc.noaa.gov https://www.ngdc.noaa.gov https://api.open-meteo.com https://geocoding-api.open-meteo.com">
+<title>Solux · Tafel</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="tafel.css">
+</head>
+<body>
+<!-- Solux Tafel: reine Anzeige für ein Wand-Tablet (z. B. Home Assistant, Webseiten-Karte oder Kiosk-Browser).
+     Nutzt Datenabruf und Bildbearbeitung der Handy-Version mit, ändert aber nichts daran. -->
+<header class="top">
+  <div class="brand"><i></i>Solux</div>
+  <div class="now"><span id="date">–</span><b id="clock">–</b></div>
+  <div class="ephem" id="ephem">–</div>
+</header>
+
+<main class="suns">
+  <section class="sun" data-k="wl">
+    <h2>Weißlicht</h2>
+    <div class="cvwrap"><canvas></canvas><span class="load">Lade …</span></div>
+    <p class="cap">–</p>
+  </section>
+  <section class="sun" data-k="ca">
+    <h2>Kalzium</h2>
+    <div class="cvwrap"><canvas></canvas><span class="load">Lade …</span></div>
+    <p class="cap">–</p>
+  </section>
+  <section class="sun" data-k="ha">
+    <h2>H-Alpha</h2>
+    <div class="cvwrap"><canvas></canvas><span class="load">Lade …</span></div>
+    <p class="cap">–</p>
+  </section>
+</main>
+
+<footer class="bottom">
+  <div class="card alt"><svg id="altSvg" viewBox="0 0 420 130" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Sonnenhöhe heute"></svg><div class="season" id="season"></div></div>
+  <div class="card stat">
+    <div class="st off" id="stWeather"><b>Wetter</b><small>–</small></div>
+    <div class="st off" id="stSeeing"><b>Seeing</b><small>–</small></div>
+    <div class="st off" id="stWind"><b>Wind</b><small>–</small></div>
+    <div class="regs" id="regs"></div>
+  </div>
+  <div class="card news"><div class="nh"><b>Newsroom</b><span id="stand"></span></div><ul id="news"></ul></div>
+</footer>
+
+<div class="err" id="err" hidden></div>
+
+<script src="shared/astro.js"></script>
+<script src="shared/seeing.js"></script>
+<script src="shared/mcintosh.js"></script>
+<script src="shared/spaceweather.js"></script>
+<script src="common.js"></script>
+<script src="push-config.js"></script>
+<script src="api-web.js"></script>
+<script src="viewer.js"></script>
+<script src="tafel.js"></script>
+</body>
+</html>

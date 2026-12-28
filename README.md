@@ -123,6 +123,13 @@ Die Hauptseite „Sonne“ gibt es zusätzlich als Web-App fürs Handy, ohne Auf
 
 Lokal testen: `node scripts/build-web.js`, dann `dist-web/` mit einem beliebigen Webserver ausliefern.
 
+## Solux Tafel (Wand-Tablet, Home Assistant)
+
+Eine reine Anzeige im Querformat für ein Tablet: alle drei Sonnen nebeneinander, dazu Uhr, Sonnenhöhe,
+Wetter, Seeing, Wind und Newsroom. Adresse: https://ziege1988.github.io/Solux/tafel.html.
+Die Tafel verwendet Datenabruf und Bildbearbeitung von Solux mobil mit, ohne diese zu verändern.
+Die Einbindung als Webseiten-Karte in Home Assistant oder in Fully Kiosk ist in [docs/TAFEL.md](docs/TAFEL.md) beschrieben.
+
 ## Push-Mitteilungen
 
 Drei Stufen, am Mac und am iPhone unter Zahnrad → Mitteilungen:
