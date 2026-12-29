@@ -8,6 +8,8 @@ Eine reine Anzeige im Querformat:
 
 Die Tafel aktualisiert sich alle 15 Minuten von selbst und lädt alle 6 Stunden komplett neu.
 Sie braucht keine Bedienung, hat keine Push-Mitteilungen und kein Einstellungsmenü.
+Wer möchte, tippt eine Sonne an: Dann öffnet sich die Großansicht wie am Handy (zwei Finger zoomen, × schließt).
+Nach 3 Minuten ohne Berührung kehrt die Tafel von selbst zur Übersicht zurück.
 
 Standort: voreingestellt ist Unterleichtersbach. Ein anderer Ort geht über die Adresse, z. B.
 `https://ziege1988.github.io/Solux/tafel.html?lat=50.28&lon=9.80&name=Hof`

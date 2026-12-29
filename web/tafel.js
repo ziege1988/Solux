@@ -1,6 +1,6 @@
 /*
  * Solux Tafel – reine Anzeige für ein Wand-Tablet im Querformat (Home Assistant Webseiten-Karte, Fully Kiosk).
- * Drei Sonnen nebeneinander, Uhr, Sonnenhöhe, Wetter/Seeing/Wind und Newsroom. Keine Bedienung, kein Push.
+ * Drei Sonnen nebeneinander, Uhr, Sonnenhöhe, Wetter/Seeing/Wind und Newsroom. Antippen einer Sonne öffnet die Großansicht. Kein Push.
  * Nutzt die Datenanbindung der Handy-Version (api-web.js) und deren Bildbearbeitung (common.js) unverändert mit.
  * Optional in der Adresse: ?lat=50.28&lon=9.8&name=Ort  (Standort für Sonnenhöhe und Wetter)
  */
@@ -105,6 +105,24 @@
     x.fillStyle = '#5f5b56'; x.font = '600 ' + Math.round(fs * 0.85) + 'px Menlo, monospace'; x.textAlign = 'center';
     x.fillText('N', c, W * 0.025 + fs * 0.4); x.textAlign = 'left'; x.fillText('O', W * 0.01, c + fs * 2.2);
   }
+
+  /* ---------- Großansicht: Sonne antippen (zoomen mit zwei Fingern, × schließt) ---------- */
+  var LABEL = { wl: 'Weißlicht', ca: 'Kalzium', ha: 'H-Alpha' }, big = null, bigTimer = null;
+  function openBig(kind) {
+    var s = state.suns[kind]; if (!s || !V || (big && big.open)) return;
+    var when = new Date(s.sun.date).getTime();
+    var v = big = V.open({ title: 'Sonne · ' + LABEL[kind], sub: fmt.utcDate(when) + ' ' + fmt.utcHM(when) + ' · ' + s.sun.label, canvas: s.canvas, markers: V.markersFrom(s.regions, s.flares, kind, when), onClose: function () { clearTimeout(bigTimer); document.removeEventListener('pointerdown', idle, true); } });
+    // Wandanzeige: nach 3 Minuten ohne Berührung zurück zur Übersicht
+    function idle() { clearTimeout(bigTimer); bigTimer = setTimeout(function () { if (v.open) v.close(); }, 180000); }
+    idle(); document.addEventListener('pointerdown', idle, true);
+    api.sunImage(kind, s.sun.date, 2048).then(function (b) {
+      return new Promise(function (res, rej) { var img = new Image(); img.onload = function () { res({ b: b, img: img }); }; img.onerror = rej; img.src = b.url; });
+    }).then(function (r) { if (v.open) v.setImage(U.tintSun(r.img, kind, 2048, (r.b.radiusPx * 1024) / r.b.size)); })
+      .catch(function () { if (v.open) v.fail('Hochaufgelöstes Bild nicht verfügbar'); });
+  }
+  KINDS.forEach(function (k) {
+    document.querySelector('.sun[data-k="' + k + '"] canvas').addEventListener('click', function () { openBig(k); });
+  });
 
   function renderRegions(regions) {
     var list = regions.filter(function (r) { return r.type === 'spots'; });
